@@ -6,22 +6,44 @@
     <title>GreenLiving - Eco-Friendly Products</title>
     <link rel="stylesheet" href="/css/output.css">
 </head>
-<body class="bg-gray-100 font-sans">
-    <div class="container mx-auto p-4">
-     <header class="mb-8">
-    <h1 class="text-4xl font-bold text-green-800">Green Living</h1>
-    <p class="text-xl text-gray-700 mt-2">Everyday swaps. Less plastic. Honest prices.</p>
-    <p class="text-gray-600 mt-3 max-w-2xl">A small shop for the things you use every week. Bottles, brushes, wraps, and cloths that replace throwaway stuff. If we do not have the box, we do not pretend we do.</p>
-</header>
-        <div id="cart" class="mb-4">
-            <h2>Cart (<span id="cart-count">0</span>)</h2>
-            <div id="cart-items"></div>
-            <p>Total: $<span id="cart-total">0.00</span></p>
-            <button id="checkout-button" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Proceed to Checkout</button>
-        </div>
+<body class="bg-stone-50 font-sans">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <header class="mb-8 flex items-start justify-between gap-4">
+            <div>
+                <h1 class="text-4xl font-bold text-green-800">Green Living</h1>
+                <p class="text-xl text-gray-700 mt-2">Everyday swaps. Less plastic. Honest prices.</p>
+                <p class="text-gray-600 mt-3 max-w-2xl">A small shop for the things you use every week. Bottles, brushes, wraps, and cloths that replace throwaway stuff. If we do not have the box, we do not pretend we do.</p>
+            </div>
+            <button id="cart-toggle" type="button" class="relative shrink-0 rounded-full bg-green-800 text-white px-4 py-2 hover:bg-green-900" aria-label="Open cart" aria-controls="cart" aria-expanded="false">
+                Cart
+                <span id="cart-count" class="absolute -top-2 -right-2 min-w-5 h-5 px-1 rounded-full bg-green-600 text-xs flex items-center justify-center">0</span>
+            </button>
+        </header>
         <div id="product-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
     </div>
+
+    <div id="cart-backdrop" class="fixed inset-0 bg-black/40 hidden z-40" aria-hidden="true"></div>
+    <aside id="cart" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-xl translate-x-full transition-[translate] duration-300 flex flex-col p-6" aria-label="Shopping cart" aria-hidden="true">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-green-900">Cart</h2>
+            <button id="cart-close" type="button" class="text-2xl leading-none text-gray-600 hover:text-gray-900 px-2" aria-label="Close cart">&times;</button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto"></div>
+        <div class="border-t pt-4">
+            <p class="text-lg font-semibold">Total: $<span id="cart-total">0.00</span></p>
+            <button id="checkout-button" type="button" class="w-full bg-green-600 text-white px-4 py-3 rounded-lg mt-3 hover:bg-green-700">Proceed to Checkout</button>
+        </div>
+    </aside>
+
     <script>
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         // Load products from inventory.json
         fetch('/inventory.json')
             .then(response => {
@@ -33,14 +55,19 @@
                 if (!productContainer) throw new Error('Product container not found');
                 productContainer.innerHTML = '';
                 Object.values(products).forEach(product => {
-                    const productCard = document.createElement('div');
-                    productCard.className = 'bg-white p-4 rounded shadow';
+                    const productCard = document.createElement('article');
+                    productCard.className = 'bg-white rounded-2xl shadow-sm ring-1 ring-gray-200 overflow-hidden flex flex-col hover:shadow-md transition-shadow';
                     productCard.innerHTML = `
-                        <img src="${product.image || 'https://via.placeholder.com/300'}" alt="${product.name}" class="w-full h-48 object-cover mb-4">
-                        <h3 class="text-lg font-bold">${product.name}</h3>
-                        <p class="text-gray-600">$${product.price.toFixed(2)}</p>
-                        <button class="bg-green-600 text-white px-4 py-2 mt-2 rounded hover:bg-green-700" onclick="addToCart('${product.id}', '${product.name}', ${product.price})">Add to Cart</button>
+                        <img src="${escapeHtml(product.image || 'https://via.placeholder.com/300')}" alt="${escapeHtml(product.name)}" class="w-full h-56 object-cover">
+                        <div class="p-4 flex flex-col flex-1 gap-2">
+                            <h3 class="text-lg font-semibold text-green-900 leading-snug">${escapeHtml(product.name)}</h3>
+                            <p class="text-xl font-bold text-gray-900 mt-auto">$${Number(product.price).toFixed(2)}</p>
+                            <button type="button" class="add-to-cart w-full bg-green-700 hover:bg-green-800 text-white px-4 py-2.5 rounded-lg">Add to Cart</button>
+                        </div>
                     `;
+                    productCard.querySelector('.add-to-cart').addEventListener('click', () => {
+                        addToCart(String(product.id), product.name, product.price);
+                    });
                     productContainer.appendChild(productCard);
                 });
             })
@@ -51,38 +78,109 @@
         const cartCount = document.getElementById('cart-count');
         const cartItemsContainer = document.getElementById('cart-items');
         const cartTotal = document.getElementById('cart-total');
+        const cartDrawer = document.getElementById('cart');
+        const cartBackdrop = document.getElementById('cart-backdrop');
+        const cartToggle = document.getElementById('cart-toggle');
+        const cartClose = document.getElementById('cart-close');
+
+        function isCartOpen() {
+            return cartDrawer && !cartDrawer.classList.contains('translate-x-full');
+        }
+
+        function openCart() {
+            if (!cartDrawer || !cartBackdrop || !cartToggle) return;
+            cartDrawer.classList.remove('translate-x-full');
+            cartDrawer.classList.add('translate-x-0');
+            cartBackdrop.classList.remove('hidden');
+            cartDrawer.setAttribute('aria-hidden', 'false');
+            cartToggle.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeCart() {
+            if (!cartDrawer || !cartBackdrop || !cartToggle) return;
+            cartDrawer.classList.add('translate-x-full');
+            cartDrawer.classList.remove('translate-x-0');
+            cartBackdrop.classList.add('hidden');
+            cartDrawer.setAttribute('aria-hidden', 'true');
+            cartToggle.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('overflow-hidden');
+        }
 
         function updateCart() {
             if (!cartCount || !cartItemsContainer || !cartTotal) {
                 console.error('Cart elements not found');
                 return;
             }
-            cartCount.textContent = cartItems.length;
+            const totalUnits = cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+            cartCount.textContent = totalUnits;
             cartItemsContainer.innerHTML = '';
             let total = 0;
             cartItems.forEach(item => {
                 total += item.price * item.quantity;
                 const cartItem = document.createElement('div');
-                cartItem.className = 'flex justify-between items-center mb-2';
+                cartItem.className = 'flex justify-between items-center gap-2 mb-3';
                 cartItem.innerHTML = `
-                    <span>${item.name} (x${item.quantity})</span>
-                    <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                    <div class="min-w-0">
+                        <p class="font-medium text-gray-900 truncate">${escapeHtml(item.name)}</p>
+                        <p class="text-sm text-gray-600">$${(item.price * item.quantity).toFixed(2)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" class="qty-minus w-8 h-8 rounded border border-gray-300 hover:bg-gray-100" aria-label="Decrease quantity">-</button>
+                        <span class="w-6 text-center">${item.quantity}</span>
+                        <button type="button" class="qty-plus w-8 h-8 rounded border border-gray-300 hover:bg-gray-100" aria-label="Increase quantity">+</button>
+                        <button type="button" class="remove-item text-sm text-red-700 hover:underline ml-1" aria-label="Remove ${escapeHtml(item.name)}">Remove</button>
+                    </div>
                 `;
+                cartItem.querySelector('.qty-minus').addEventListener('click', () => changeQuantity(item.id, -1));
+                cartItem.querySelector('.qty-plus').addEventListener('click', () => changeQuantity(item.id, 1));
+                cartItem.querySelector('.remove-item').addEventListener('click', () => removeFromCart(item.id));
                 cartItemsContainer.appendChild(cartItem);
             });
+            if (cartItems.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-600">Your cart is empty.</p>';
+            }
             cartTotal.textContent = total.toFixed(2);
             localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        }
+
+        function changeQuantity(id, delta) {
+            const existingItem = cartItems.find(item => item.id === id);
+            if (!existingItem) return;
+            const next = existingItem.quantity + delta;
+            if (next < 1) {
+                cartItems = cartItems.filter(item => item.id !== id);
+            } else {
+                existingItem.quantity = Math.min(10, next);
+            }
+            updateCart();
+        }
+
+        function removeFromCart(id) {
+            cartItems = cartItems.filter(item => item.id !== id);
+            updateCart();
         }
 
         function addToCart(id, name, price) {
             const existingItem = cartItems.find(item => item.id === id);
             if (existingItem) {
-                existingItem.quantity += 1;
+                existingItem.quantity = Math.min(10, existingItem.quantity + 1);
             } else {
                 cartItems.push({ id, name, price, quantity: 1 });
             }
             updateCart();
+            openCart();
         }
+
+        if (cartToggle) cartToggle.addEventListener('click', () => {
+            if (isCartOpen()) closeCart();
+            else openCart();
+        });
+        if (cartClose) cartClose.addEventListener('click', closeCart);
+        if (cartBackdrop) cartBackdrop.addEventListener('click', closeCart);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && isCartOpen()) closeCart();
+        });
 
         // Checkout
         const checkoutButton = document.getElementById('checkout-button');
@@ -119,4 +217,3 @@
     </script>
 </body>
 </html>
-
