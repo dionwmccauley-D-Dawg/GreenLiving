@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Pricing review - GreenLiving</title>
+    <link rel="stylesheet" href="/css/output.css">
+</head>
+<body class="bg-stone-50 font-sans text-gray-900">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <header class="mb-6">
+            <p class="text-sm font-medium uppercase tracking-wide text-green-800">Internal review</p>
+            <h1 class="text-3xl font-bold text-green-800 mt-1">Pricing coverage</h1>
+            <p class="text-gray-700 mt-2 max-w-3xl">Compare each listed price with estimated wholesale, outbound shipping, and Stripe fees. This page is unlisted and is not linked from the shop.</p>
+        </header>
+
+        <div class="bg-amber-100 text-amber-950 rounded-2xl px-5 py-4 mb-6 ring-1 ring-amber-200">
+            <p class="font-bold tracking-wide uppercase text-sm">Estimates</p>
+            <p class="mt-1 text-sm leading-relaxed">Wholesale and shipping figures are mid-range research estimates for a single-item U.S. order, not supplier quotes. Shipping assumes USPS Ground Advantage commercial Zone 5 rates (holiday list effective October 4, 2026) plus packaging materials. Stripe fee is 2.9% + $0.30 on the listed price. Costs in <code class="text-sm">inventory.json</code> are public.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm ring-1 ring-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-stone-50 text-gray-700">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">Product</th>
+                            <th class="px-4 py-3 font-semibold text-right">Price</th>
+                            <th class="px-4 py-3 font-semibold text-right">Wholesale</th>
+                            <th class="px-4 py-3 font-semibold text-right">Shipping</th>
+                            <th class="px-4 py-3 font-semibold text-right">Stripe fee</th>
+                            <th class="px-4 py-3 font-semibold text-right">Total cost</th>
+                            <th class="px-4 py-3 font-semibold text-right">Margin $</th>
+                            <th class="px-4 py-3 font-semibold text-right">Margin %</th>
+                            <th class="px-4 py-3 font-semibold">Coverage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pricing-rows" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+        </div>
+        <p id="pricing-error" class="text-red-800 mt-4 hidden"></p>
+        <p class="text-gray-600 text-sm mt-6 max-w-3xl">Covered means the listed price is at least wholesale + shipping + Stripe fee on a one-item order. These estimates do not include returns, inbound freight above the wholesale mid, or payment disputes.</p>
+    </div>
+    <script>
+        const money = (value) => Number(value).toFixed(2);
+
+        fetch('/inventory.json')
+            .then((response) => {
+                if (!response.ok) throw new Error('Failed to load inventory.json');
+                return response.json();
+            })
+            .then((products) => {
+                const body = document.getElementById('pricing-rows');
+                body.innerHTML = '';
+                Object.values(products).forEach((product) => {
+                    const price = Number(product.price);
+                    const wholesale = Number(product.wholesale_cost);
+                    const shipping = Number(product.shipping_estimate);
+                    const fee = price * 0.029 + 0.30;
+                    const totalCost = wholesale + shipping + fee;
+                    const margin = price - totalCost;
+                    const marginPct = price ? (margin / price) * 100 : 0;
+                    const covered = margin >= 0;
+                    const row = document.createElement('tr');
+                    row.className = 'align-top';
+                    row.innerHTML = `
+                        <td class="px-4 py-3">
+                            <p class="font-semibold text-green-900">${product.name}</p>
+                            ${product.cost_notes ? `<p class="text-gray-600 text-xs mt-1 max-w-xs">${product.cost_notes}</p>` : ''}
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">$${money(price)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">$${money(wholesale)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">$${money(shipping)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">$${money(fee)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap font-medium">$${money(totalCost)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap ${covered ? 'text-green-800' : 'text-red-800'}">$${money(margin)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap ${covered ? 'text-green-800' : 'text-red-800'}">${marginPct.toFixed(1)}%</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${covered ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${covered ? 'Covered' : 'Not covered'}</span>
+                        </td>
+                    `;
+                    body.appendChild(row);
+                });
+            })
+            .catch((error) => {
+                const el = document.getElementById('pricing-error');
+                el.textContent = error.message;
+                el.classList.remove('hidden');
+                console.error('Pricing review error:', error.message);
+            });
+    </script>
+</body>
+</html>

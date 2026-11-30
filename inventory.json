@@ -4,55 +4,87 @@
     "name": "Stainless Steel Water Bottle",
     "price": 24.00,
     "stock": 12,
-    "image": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80"
+    "image": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80",
+    "wholesale_cost": 9.00,
+    "shipping_estimate": 12.00,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed ~2 lb. Alibaba FOB ~$1.80–$2.30 (50–200); Faire MSRP ~$22–$30 (~50% WSP). Mid landed/US-small-qty."
   },
   "2": {
     "id": "2",
     "name": "Bamboo Toothbrush",
     "price": 5.00,
     "stock": 40,
-    "image": "https://images.pexels.com/photos/3654597/pexels-photo-3654597.jpeg?auto=compress&cs=tinysrgb&w=600"
+    "image": "https://images.pexels.com/photos/3654597/pexels-photo-3654597.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "wholesale_cost": 1.75,
+    "shipping_estimate": 9.00,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed under 1 lb in a mailer. Alibaba ~$0.36–$0.49 (50–100); Faire MSRP ~$4.50–$5."
   },
   "3": {
     "id": "3",
     "name": "Beeswax Food Wrap Set",
     "price": 16.00,
     "stock": 15,
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beeswax_Wrap.jpg?width=600"
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beeswax_Wrap.jpg?width=600",
+    "wholesale_cost": 8.00,
+    "shipping_estimate": 9.25,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed under 1 lb. Alibaba 3-pack ~$3.25 at 50; Faire MSRP ~$15–$20 (Bee's Wrap $19.99, SuperBee $14.99)."
   },
   "4": {
     "id": "4",
     "name": "Swedish Dishcloth 2-Pack",
     "price": 10.00,
     "stock": 20,
-    "image": "https://images.pexels.com/photos/4805220/pexels-photo-4805220.jpeg?auto=compress&cs=tinysrgb&w=600"
+    "image": "https://images.pexels.com/photos/4805220/pexels-photo-4805220.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "wholesale_cost": 3.50,
+    "shipping_estimate": 9.00,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed under 1 lb. Harps & Seb Faire WSP $3 (50% of $6 MSRP); Alibaba FOB roughly $0.50–$2 per 2-pack."
   },
   "5": {
     "id": "5",
     "name": "Wool Dryer Balls 3-Pack",
     "price": 18.00,
     "stock": 12,
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dryer_balls.jpg?width=600"
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dryer_balls.jpg?width=600",
+    "wholesale_cost": 7.50,
+    "shipping_estimate": 9.50,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed under 1 lb (~130 g product). Alibaba ~$3.95/set at 100–299; Faire Also Green MSRP $16."
   },
   "6": {
     "id": "6",
     "name": "Shampoo Bar",
     "price": 12.00,
     "stock": 20,
-    "image": "https://images.pexels.com/photos/7262414/pexels-photo-7262414.jpeg?auto=compress&cs=tinysrgb&w=600"
+    "image": "https://images.pexels.com/photos/7262414/pexels-photo-7262414.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "wholesale_cost": 4.25,
+    "shipping_estimate": 9.25,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed under 1 lb (typical 60 g bar). Alibaba ~$1.10–$1.80; Faire Bambo Earth MSRP $10.93."
   },
   "7": {
     "id": "7",
     "name": "Reusable Produce Bags",
     "price": 14.00,
     "stock": 15,
-    "image": "https://images.pexels.com/photos/4440170/pexels-photo-4440170.jpeg?auto=compress&cs=tinysrgb&w=600"
+    "image": "https://images.pexels.com/photos/4440170/pexels-photo-4440170.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "wholesale_cost": 6.00,
+    "shipping_estimate": 9.25,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed under 1 lb. Faire Lotus 3-set MSRP $7.99; organic 5-packs higher. Alibaba mesh FOB is much lower."
   },
   "8": {
     "id": "8",
     "name": "Safety Razor",
     "price": 28.00,
     "stock": 8,
-    "image": "https://images.pexels.com/photos/3654937/pexels-photo-3654937.jpeg?auto=compress&cs=tinysrgb&w=600"
+    "image": "https://images.pexels.com/photos/3654937/pexels-photo-3654937.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "wholesale_cost": 11.00,
+    "shipping_estimate": 9.75,
+    "cost_is_estimate": true,
+    "cost_notes": "Packed under 1 lb (~83 g razor + box). Alibaba FOB ~$2–$5; Faire Desesh MSRP $17.99."
   }
 }
