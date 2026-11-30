@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="/css/output.css">
 </head>
 <body class="bg-stone-50 font-sans">
+    <div class="bg-amber-200 text-amber-950 text-center px-4 py-3 text-sm font-medium" role="status">
+        Mockup / Test mode only — this is a demo store. No real payments are processed and no orders will ship. Use Stripe test card 4242 4242 4242 4242.
+    </div>
+
     <div class="max-w-6xl mx-auto px-4 py-8">
         <header class="mb-8 flex items-start justify-between gap-4">
             <div>
@@ -32,6 +36,7 @@
         <div class="border-t pt-4">
             <p class="text-lg font-semibold">Total: $<span id="cart-total">0.00</span></p>
             <button id="checkout-button" type="button" class="w-full bg-green-600 text-white px-4 py-3 rounded-lg mt-3 hover:bg-green-700">Proceed to Checkout</button>
+            <p class="text-sm text-amber-900 mt-2 text-center">Test mode: no real charge.</p>
         </div>
     </aside>
 
