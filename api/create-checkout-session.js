@@ -1,4 +1,5 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const SITE_URL = process.env.SITE_URL || 'https://www.greenlivingeco.com';
 
 module.exports = async (req, res) => {
     if (req.method !== 'POST') {
@@ -42,8 +43,8 @@ module.exports = async (req, res) => {
             payment_method_types: ['card'],
             line_items: lineItems,
             mode: 'payment',
-            success_url: 'https://greenliving-five.vercel.app/success.html',
-            cancel_url: 'https://greenliving-five.vercel.app/cancel.html',
+            success_url: `${SITE_URL}/success.html`,
+            cancel_url: `${SITE_URL}/cancel.html`,
         });
         res.json({ id: session.id, url: session.url });
     } catch (error) {
